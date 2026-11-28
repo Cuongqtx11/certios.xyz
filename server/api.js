@@ -38,6 +38,8 @@ const signLimit = createLimit(3); // Max 3 concurrent signs
 const gitLimit = createLimit(1);  // Max 1 git operation at a time
 
 const app = express();
+const requestGuard = require('./request-guard').createGuard();
+app.use(requestGuard.middleware);
 // Isolated Chung suc checkout; existing routes remain below.
 app.use('/chungsuclienquan/api', require('./chungsuc-proxy')());
 app.use(cors());
@@ -211,7 +213,8 @@ function generatePlist(appName, ipaUrl, dest, bundleId, bundleVersion = '1') {
 
 // Health check
 app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', uptime: process.uptime(), timestamp: Date.now() });
+    res.json({ status: 'ok', uptime: process.uptime(), timestamp: Date.now(),
+        request_protection: requestGuard.status() });
 });
 
 // Status polling endpoint
